@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --c1: #00f5a0; --c2: #00d9f5; --c3: #7b2ff7;
+    --dark: #0a0a0f; --card: #12121a; --border: rgba(255,255,255,0.07);
+    --text: #e8e8f0; --muted: #8888aa;
+  }
+  body { background: var(--dark); color: var(--text); font-family: 'Outfit', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  .noise { position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); background-size: 200px 200px; }
+  .glow-orb { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; opacity: 0.15; }
+  .orb1 { width: 600px; height: 600px; background: var(--c3); top: -200px; right: -200px; }
+  .orb2 { width: 400px; height: 400px; background: var(--c1); bottom: 100px; left: -100px; }
+  .wrapper { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 60px 24px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,245,160,0.1); border: 1px solid rgba(0,245,160,0.3); color: var(--c1); font-family: 'Space Mono', monospace; font-size: 11px; padding: 6px 14px; border-radius: 100px; margin-bottom: 32px; letter-spacing: 0.08em; }
+  .badge::before { content: ''; width: 6px; height: 6px; background: var(--c1); border-radius: 50%; animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .hero { padding: 60px 0 80px; }
+  .hero h1 { font-size: clamp(44px, 8vw, 80px); font-weight: 900; line-height: 1.0; background: linear-gradient(135deg, #fff 30%, var(--c2) 70%, var(--c1) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+  .hero h1 span { display: block; }
+  .hero .sub { font-size: clamp(14px, 2vw, 17px); color: var(--muted); font-weight: 300; margin-top: 20px; max-width: 560px; line-height: 1.7; }
+  .hero .sub strong { color: var(--text); font-weight: 500; }
+  .hero-actions { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary { background: linear-gradient(135deg, var(--c1), var(--c2)); color: #0a0a0f; font-weight: 700; font-size: 14px; padding: 12px 28px; border-radius: 100px; border: none; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; font-family: 'Outfit', sans-serif; text-decoration: none; display: inline-flex; align-items: center; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,245,160,0.3); }
+  .btn-ghost { background: transparent; color: var(--text); font-weight: 500; font-size: 14px; padding: 12px 28px; border-radius: 100px; border: 1px solid var(--border); cursor: pointer; transition: border-color 0.2s, background 0.2s; font-family: 'Outfit', sans-serif; }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); }
+
+  .section-label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--c2); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  section { margin-bottom: 64px; }
+
+  .about-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  @media(max-width: 600px) { .about-card { grid-template-columns: 1fr; } }
+  .about-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: var(--c2); font-family: 'Space Mono', monospace; letter-spacing: 0.05em; }
+  .info-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
+  .info-row .label { font-size: 11px; color: var(--muted); min-width: 90px; font-family: 'Space Mono', monospace; padding-top: 1px; }
+  .info-row .value { font-size: 13px; color: var(--text); }
+  .info-row a { color: var(--c2); text-decoration: none; }
+  .info-row a:hover { text-decoration: underline; }
+  .obj-item { display: flex; gap: 10px; margin-bottom: 10px; }
+  .obj-item::before { content: '›'; color: var(--c1); font-size: 16px; font-weight: 700; flex-shrink: 0; }
+  .obj-item span { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px; }
+  .skill-card { background: var(--card); border: 1px solid var(--border); padding: 24px; transition: border-color 0.2s, transform 0.2s; cursor: default; }
+  .skill-card:first-child { border-radius: 16px 0 0 0; }
+  .skill-card:nth-child(2) { border-radius: 0 16px 0 0; }
+  .skill-card:nth-last-child(2) { border-radius: 0 0 0 16px; }
+  .skill-card:last-child { border-radius: 0 0 16px 0; }
+  .skill-card:hover { border-color: rgba(0,245,160,0.3); transform: translateY(-2px); z-index: 1; position: relative; }
+  .skill-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 14px; }
+  .skill-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .skill-card p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 11px; font-family: 'Space Mono', monospace; padding: 3px 10px; border-radius: 100px; border: 1px solid; }
+  .tag-green { color: var(--c1); border-color: rgba(0,245,160,0.3); background: rgba(0,245,160,0.07); }
+  .tag-blue { color: var(--c2); border-color: rgba(0,217,245,0.3); background: rgba(0,217,245,0.07); }
+  .tag-purple { color: #b57fff; border-color: rgba(181,127,255,0.3); background: rgba(181,127,255,0.07); }
+  .tag-gray { color: var(--muted); border-color: var(--border); background: transparent; }
+
+  .progress-list { display: flex; flex-direction: column; gap: 18px; }
+  .progress-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .progress-header span:first-child { font-size: 14px; font-weight: 500; }
+  .progress-header span:last-child { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .progress-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 100px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--c1), var(--c2)); transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+  .level-badge { font-size: 10px; font-family: 'Space Mono', monospace; padding: 2px 8px; border-radius: 100px; border: 1px solid; margin-left: 8px; }
+  .lv-beginner { color: #f5a623; border-color: rgba(245,166,35,0.4); background: rgba(245,166,35,0.08); }
+
+  /* LANGUES */
+  .lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .lang-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; transition: border-color 0.2s; }
+  .lang-card:hover { border-color: rgba(0,245,160,0.3); }
+  .lang-top { display: flex; justify-content: space-between; align-items: center; }
+  .lang-name { font-size: 16px; font-weight: 600; }
+  .lang-flag { font-size: 22px; }
+  .lang-level { font-size: 11px; font-family: 'Space Mono', monospace; color: var(--muted); }
+  .lang-dots { display: flex; gap: 5px; margin-top: 4px; }
+  .dot { width: 28px; height: 4px; border-radius: 100px; }
+  .dot-on { background: linear-gradient(90deg, var(--c1), var(--c2)); }
+  .dot-off { background: rgba(255,255,255,0.08); }
+
+  /* CERTS */
+  .cert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .cert-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.2s; }
+  .cert-card:hover { border-color: rgba(0,217,245,0.4); }
+  .cert-logo { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .cert-card h4 { font-size: 13px; font-weight: 600; line-height: 1.4; }
+  .cert-card .cert-meta { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .cert-status { font-size: 10px; font-family: 'Space Mono', monospace; padding: 3px 8px; border-radius: 100px; border: 1px solid; width: fit-content; }
+  .status-done { color: var(--c1); border-color: rgba(0,245,160,0.4); background: rgba(0,245,160,0.08); }
+  .status-wip { color: #f5a623; border-color: rgba(245,166,35,0.4); background: rgba(245,166,35,0.08); }
+  .status-soon { color: var(--muted); border-color: var(--border); background: transparent; }
+  .cert-card.upcoming { border-style: dashed; opacity: 0.55; }
+
+  .footer { border-top: 1px solid var(--border); padding-top: 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .footer span { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .socials { display: flex; gap: 8px; }
+  .social-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); font-size: 11px; font-family: 'Space Mono', monospace; padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: color 0.2s, border-color 0.2s; text-decoration: none; display: inline-flex; align-items: center; }
+  .social-btn:hover { color: var(--c1); border-color: rgba(0,245,160,0.3); }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="glow-orb orb1"></div>
+<div class="glow-orb orb2"></div>
+
+<div class="wrapper">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge">BTS SIO — Option SISR</div>
+    <h1>
+      <span>Bilal</span>
+      <span>Bouwallen</span>
+    </h1>
+    <p class="sub">
+      Étudiant en <strong>BTS Services Informatiques aux Organisations</strong>, spécialité
+      <strong>Solutions d'Infrastructure, Systèmes et Réseaux</strong> à <strong>Dijon Formation</strong>.<br>
+      Curieux et passionné par l'informatique, je m'instruis en continu sur les réseaux, le web et la cybersécurité.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="https://www.linkedin.com/in/bilal-bouwallen" target="_blank">LinkedIn ↗</a>
+      <button class="btn-ghost" onclick="sendPrompt('Ajoute une section projets et stages à mon portfolio')">Ajouter mes projets</button>
+    </div>
+  </div>
+
+  <!-- PROFIL -->
+  <section>
+    <div class="section-label">01 — Profil</div>
+    <div class="about-card">
+      <div>
+        <h3>Informations</h3>
+        <div class="info-row"><span class="label">Formation</span><span class="value">BTS SIO SISR</span></div>
+        <div class="info-row"><span class="label">Établissement</span><span class="value">Dijon Formation</span></div>
+        <div class="info-row"><span class="label">Localisation</span><span class="value">Dijon, Bourgogne</span></div>
+        <div class="info-row"><span class="label">Disponible</span><span class="value">Stage / Alternance</span></div>
+        <div class="info-row"><span class="label">LinkedIn</span><span class="value"><a href="https://www.linkedin.com/in/bilal-bouwallen" target="_blank">Bilal Bouwallen</a></span></div>
+      </div>
+      <div>
+        <h3>Objectifs</h3>
+        <div class="obj-item"><span>Approfondir mes compétences en réseaux, cybersécurité et systèmes</span></div>
+        <div class="obj-item"><span>Toucher à un maximum de domaines de l'IT — la curiosité est mon moteur</span></div>
+        <div class="obj-item"><span>Progresser en continu grâce à l'autoformation (TryHackMe, HTB, projets perso...)</span></div>
+        <div class="obj-item"><span>Mettre mes apprentissages en pratique lors d'un stage ou d'une alternance</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LANGUES -->
+  <section>
+    <div class="section-label">02 — Langues</div>
+    <div class="lang-grid">
+      <div class="lang-card">
+        <div class="lang-top">
+          <span class="lang-name">Français</span>
+          <span class="lang-flag">🇫🇷</span>
+        </div>
+        <div class="lang-level">Langue maternelle — C2</div>
+        <div class="lang-dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-on"></div>
+        </div>
+      </div>
+      <div class="lang-card">
+        <div class="lang-top">
+          <span class="lang-name">Anglais</span>
+          <span class="lang-flag">🇬🇧</span>
+        </div>
+        <div class="lang-level">Niveau B2 — Intermédiaire avancé</div>
+        <div class="lang-dots">
+          <div class="dot dot-on"></div><div class="dot dot-on"></div><div class="dot dot-on"></div>
+          <div class="dot dot-on"></div><div class="dot dot-off"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPÉTENCES -->
+  <section>
+    <div class="section-label">03 — Compétences techniques</div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-icon" style="background: rgba(0,245,160,0.1);">🌐</div>
+        <h3>Réseaux & TCP/IP</h3>
+        <p>Notions fondamentales du modèle OSI, protocoles TCP/IP et architecture des réseaux locaux.</p>
+        <div class="tags">
+          <span class="tag tag-green">TCP/IP</span>
+          <span class="tag tag-green">Modèle OSI</span>
+          <span class="tag tag-green">LAN / WAN</span>
+          <span class="tag tag-green">DHCP / DNS</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon" style="background: rgba(0,217,245,0.1);">💻</div>
+        <h3>Web — HTML & CSS</h3>
+        <p>Création de pages web structurées et mises en forme, apprentissage des bases du front-end.</p>
+        <div class="tags">
+          <span class="tag tag-blue">HTML5</span>
+          <span class="tag tag-blue">CSS3</span>
+          <span class="tag tag-blue">Mise en page</span>
+          <span class="tag tag-gray">En apprentissage</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon" style="background: rgba(181,127,255,0.1);">🔐</div>
+        <h3>Cybersécurité</h3>
+        <p>Découverte des concepts de base via TryHackMe : vulnérabilités, sécurité réseau, bonnes pratiques.</p>
+        <div class="tags">
+          <span class="tag tag-purple">TryHackMe</span>
+          <span class="tag tag-purple">Intro to LAN</span>
+          <span class="tag tag-purple">OSI Model</span>
+          <span class="tag tag-gray">En apprentissage</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon" style="background: rgba(0,245,160,0.1);">🖥️</div>
+        <h3>Systèmes (bases)</h3>
+        <p>Découverte des environnements Linux et Windows, manipulation via ligne de commande.</p>
+        <div class="tags">
+          <span class="tag tag-green">Linux (bases)</span>
+          <span class="tag tag-green">Windows</span>
+          <span class="tag tag-gray">Terminal / CLI</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon" style="background: rgba(245,166,35,0.1);">⚙️</div>
+        <h3>Virtualisation (initiation)</h3>
+        <p>Premiers pas avec les machines virtuelles pour tester des environnements en toute sécurité.</p>
+        <div class="tags">
+          <span class="tag tag-gray">VirtualBox</span>
+          <span class="tag tag-gray">VMware (bases)</span>
+          <span class="tag tag-gray">En apprentissage</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon" style="background: rgba(0,217,245,0.1);">📋</div>
+        <h3>Outils & Méthodes</h3>
+        <p>Utilisation d'outils de base pour la documentation, la gestion et la veille technologique.</p>
+        <div class="tags">
+          <span class="tag tag-blue">Markdown</span>
+          <span class="tag tag-blue">Git (initiation)</span>
+          <span class="tag tag-gray">Veille techno</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NIVEAU -->
+  <section>
+    <div class="section-label">04 — Niveau de maîtrise</div>
+    <div style="background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px;">
+      <div class="progress-list" id="progressList"></div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATIONS -->
+  <section>
+    <div class="section-label">05 — Certifications & Formations</div>
+    <div class="cert-grid">
+      <div class="cert-card">
+        <div class="cert-logo" style="background: rgba(255,75,75,0.1);">🎯</div>
+        <h4>TryHackMe — Intro to LAN</h4>
+        <span class="cert-meta">TryHackMe · 2026</span>
+        <span class="cert-status status-wip">⟳ En cours</span>
+      </div>
+      <div class="cert-card">
+        <div class="cert-logo" style="background: rgba(255,75,75,0.1);">🔗</div>
+        <h4>TryHackMe — OSI Model</h4>
+        <span class="cert-meta">TryHackMe · 2026</span>
+        <span class="cert-status status-wip">⟳ En cours</span>
+      </div>
+      <div class="cert-card upcoming">
+        <div class="cert-logo" style="background: rgba(0,245,160,0.07);">🟩</div>
+        <h4>HackTheBox Academy — Tier 0</h4>
+        <span class="cert-meta">HackTheBox · À venir</span>
+        <span class="cert-status status-soon">◎ Objectif 2026</span>
+      </div>
+      <div class="cert-card upcoming">
+        <div class="cert-logo" style="background: rgba(0,217,245,0.07);">🛡️</div>
+        <h4>CompTIA Network+</h4>
+        <span class="cert-meta">CompTIA · À venir</span>
+        <span class="cert-status status-soon">◎ Objectif futur</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>© 2026 — Bilal Bouwallen · BTS SIO SISR · Dijon</span>
+    <div class="socials">
+      <a class="social-btn" href="https://www.linkedin.com/in/bilal-bouwallen" target="_blank">LinkedIn ↗</a>
+      <a class="social-btn" href="https://tryhackme.com" target="_blank">TryHackMe ↗</a>
+      <a class="social-btn" href="https://academy.hackthebox.com" target="_blank">HackTheBox ↗</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const skills = [
+  { name: 'TCP/IP & Réseaux', pct: 30, level: 'débutant' },
+  { name: 'HTML & CSS', pct: 35, level: 'débutant' },
+  { name: 'Cybersécurité', pct: 20, level: 'débutant' },
+  { name: 'Linux (ligne de commande)', pct: 25, level: 'débutant' },
+  { name: 'Virtualisation', pct: 20, level: 'débutant' },
+  { name: 'Git & outils dev', pct: 15, level: 'initiation' },
+];
+const list = document.getElementById('progressList');
+skills.forEach(s => {
+  const el = document.createElement('div');
+  el.className = 'progress-item';
+  el.innerHTML = `
+    <div class="progress-header">
+      <span>${s.name}<span class="level-badge lv-beginner">${s.level}</span></span>
+      <span>${s.pct}%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:0%" data-w="${s.pct}%"></div></div>`;
+  list.appendChild(el);
+});
+setTimeout(() => {
+  document.querySelectorAll('.progress-fill').forEach(b => { b.style.width = b.dataset.w; });
+}, 300);
+</script>
+</body>
+</html>
